@@ -1,0 +1,481 @@
+<meta name="robots" content="noindex, nofollow">
+<title>Ray's Job Target Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: summary strip + pipeline bar, then tier lanes (P1..P4, Outside list) of industry boxes holding company chips; detail drawer on click */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#17202e; --muted:#5d6878; --line:#dde2ea;
+  --accent:#1f4e8c;
+  --s-interview:#7a3db8; --s-interview-bg:#f1e9fb;
+  --s-applied:#1f6fd1; --s-applied-bg:#e5effc;
+  --s-rejected:#c23b3b; --s-rejected-bg:#fbe9e9;
+  --s-planned:#b7791f; --s-planned-bg:#fbf1df;
+  --s-employer:#4b5563; --s-employer-bg:#eceef2;
+  --s-none-fg:#6b7482; --s-none-bg:#ffffff;
+  --display:"Manrope",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#18202b; --fg:#e6ebf2; --muted:#9aa5b5; --line:#2a3443; --accent:#7fb0f0;
+  --s-interview:#c59af0; --s-interview-bg:#2e2140;
+  --s-applied:#7fb4f5; --s-applied-bg:#1a2c45;
+  --s-rejected:#f08f8f; --s-rejected-bg:#3a1d21;
+  --s-planned:#e8b660; --s-planned-bg:#3a2d17;
+  --s-employer:#b3bcc9; --s-employer-bg:#262f3b;
+  --s-none-fg:#8e98a7; --s-none-bg:#18202b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#18202b; --fg:#e6ebf2; --muted:#9aa5b5; --line:#2a3443; --accent:#7fb0f0;
+  --s-interview:#c59af0; --s-interview-bg:#2e2140;
+  --s-applied:#7fb4f5; --s-applied-bg:#1a2c45;
+  --s-rejected:#f08f8f; --s-rejected-bg:#3a1d21;
+  --s-planned:#e8b660; --s-planned-bg:#3a2d17;
+  --s-employer:#b3bcc9; --s-employer-bg:#262f3b;
+  --s-none-fg:#8e98a7; --s-none-bg:#18202b; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+header h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.asof{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.k-interview b{color:var(--s-interview)} .kpi.k-applied b{color:var(--s-applied)} .kpi.k-rejected b{color:var(--s-rejected)}
+.pipe{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.pipe h2,.lane h2{font-family:var(--display);font-size:15px;margin:0 0 10px;font-weight:700}
+.bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:8px;z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tools button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.tools button:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools input{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 10px;min-width:0;flex:1 1 180px;max-width:280px}
+.lane{display:flex;flex-direction:column;gap:10px}
+.lane-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.lane-head h2{margin:0}
+.lane-head small{color:var(--muted);font-size:12.5px}
+.tag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;background:var(--accent);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.box h3{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;gap:8px}
+.box h3 em{font-style:normal;font-family:var(--mono);text-transform:none;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12.5px;line-height:1.3;border-radius:6px;padding:4px 8px;cursor:pointer;border:1px solid var(--line);background:var(--s-none-bg);color:var(--s-none-fg);display:inline-flex;align-items:center;gap:5px;text-align:left}
+.chip .n{font-family:var(--mono);font-size:10.5px;opacity:.85}
+.chip.interview{background:var(--s-interview-bg);color:var(--s-interview);border-color:var(--s-interview);font-weight:600}
+.chip.applied{background:var(--s-applied-bg);color:var(--s-applied);border-color:var(--s-applied);font-weight:600}
+.chip.rejected{background:var(--s-rejected-bg);color:var(--s-rejected);border-color:var(--s-rejected);text-decoration:line-through;text-decoration-thickness:1px}
+.chip.planned{background:var(--s-planned-bg);color:var(--s-planned);border-color:var(--s-planned);border-style:dashed}
+.chip.employer{background:var(--s-employer-bg);color:var(--s-employer);border-style:dotted}
+.chip.dim{opacity:.18}
+.ico{font-size:11px}
+.drawer{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:14px 16px;z-index:20}
+.drawer h4{margin:0;font-family:var(--display);font-size:17px}
+.drawer .meta{color:var(--muted);font-size:12.5px;margin:2px 0 10px}
+.drawer table{width:100%;border-collapse:collapse;font-size:12.5px}
+.drawer td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
+.drawer td:last-child{font-family:var(--mono);white-space:nowrap;color:var(--muted);font-size:11.5px}
+.st{font-weight:600}
+.st.interview{color:var(--s-interview)} .st.applied{color:var(--s-applied)} .st.rejected{color:var(--s-rejected)} .st.planned{color:var(--s-planned)} .st.withdrawn{color:var(--muted)}
+.drawer .x{float:right;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:13px}
+.notes h2{font-family:var(--display);font-size:15px;color:var(--fg);margin:0 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tabs a{font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted);text-decoration:none;padding:8px 14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current="page"]{color:var(--fg);border-color:var(--accent)}
+.mm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.mm-tools button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.mm-tools button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.mm-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:min(82vh,900px);position:relative;touch-action:none}
+.mm-wrap svg{width:100%;height:100%;display:block;cursor:grab}
+.mm-link{fill:none;stroke:var(--line);stroke-width:1.2}
+.mm-node text{font-family:var(--body);fill:var(--fg)}
+.mm-hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:var(--surface);padding:2px 6px;border-radius:4px}
+@media (prefers-reduced-motion:no-preference){.chip{transition:opacity .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="asof">Update per 4 Des 2026 · Master List 2026 + catatan lamaran + Gmail</div>
+    <h1>Ray's Job Target Map</h1>
+    <p>Semua perusahaan target dari Master List (P1–P4) plus lamaran di luar list. Chip berwarna = sudah apply; chip putih = belum apply. Klik chip untuk lihat role dan status.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Tampilan"><a href="#tiers" id="t-tiers" aria-current="page">Tier map</a><a href="#mindmap" id="t-mind">Mind map</a></nav>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="pipe">
+    <h2>Pipeline per company (status terbaik)</h2>
+    <div class="bar" id="bar"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--s-interview)"></i>Interview</span>
+      <span><i class="dot" style="background:var(--s-applied)"></i>Applied, waiting</span>
+      <span><i class="dot" style="background:var(--s-rejected)"></i>Rejected / closed</span>
+      <span><i class="dot" style="background:var(--s-planned)"></i>Planned / preparing</span>
+      <span><i class="dot" style="background:var(--s-employer-bg);border:1px dotted var(--s-employer)"></i>Current / ex-employer</span>
+      <span><i class="dot" style="background:var(--s-none-bg);border:1px solid var(--line)"></i>Belum apply</span>
+    </div>
+  </section>
+
+  <div id="view-tiers" style="display:flex;flex-direction:column;gap:22px">
+  <div class="tools" role="toolbar" aria-label="Filter">
+    <button id="f-all" data-f="all" aria-pressed="true">Semua</button>
+    <button id="f-applied" data-f="appliedAny" aria-pressed="false">Sudah apply</button>
+    <button id="f-interview" data-f="interview" aria-pressed="false">Interview</button>
+    <button id="f-rejected" data-f="rejected" aria-pressed="false">Rejected</button>
+    <button id="f-none" data-f="none" aria-pressed="false">Belum apply</button>
+    <input id="q" type="search" placeholder="Cari perusahaan…" aria-label="Cari perusahaan">
+  </div>
+
+  <div id="lanes" style="display:flex;flex-direction:column;gap:26px"></div>
+  </div>
+
+  <section id="view-mind" hidden style="display:flex;flex-direction:column;gap:10px">
+    <div class="mm-tools">
+      <button id="mm-applied" aria-pressed="false">Hanya yang sudah apply</button>
+      <button id="mm-fit">Reset zoom</button>
+      <span>Industri › sub-kategori › perusahaan · klik sub-kategori untuk buka/tutup · klik perusahaan untuk detail</span>
+    </div>
+    <div class="mm-wrap" id="mm-wrap"><svg id="mm" role="img" aria-label="Mind map daftar perusahaan target per tier, industri dan status lamaran"></svg><div class="mm-hint">Scroll / pinch untuk zoom · drag untuk geser</div></div>
+  </section>
+
+  <section class="notes">
+    <h2>Catatan data</h2>
+    <ul>
+      <li>Status diambil dari tracker chat (25 Okt – 20 Nov) dan Gmail sampai 4 Des 2026 (semua email konfirmasi LinkedIn sudah dicek). Lamaran tanpa email konfirmasi bisa terlewat.</li>
+      <li>BCA Digital (blu), Superbank, Allo Bank dan CTBC ditandai applied berdasarkan keputusan apply 20 Nov; belum ada email konfirmasi di Gmail.</li>
+      <li>6 lamaran via eFinancialCareers (19 Nov) belum jelas nama perusahaannya. Role "Strategic Programs &amp; AI Transformation Manager – GBS" ternyata TikTok dan terkirim 24 Nov (email konfirmasi LinkedIn).</li>
+      <li>4 Des: Sequis Life HR interview hari ini 14:30–15:00 WIB. Monee Credit Ops dan Deloitte rejected 2 Des. Interview HashMicro dan BHT terakhir update 10–17 Nov: cek apakah masih jalan.</li>
+    </ul>
+  </section>
+</div>
+
+<div class="drawer" id="drawer" hidden role="dialog" aria-labelledby="d-title">
+  <button class="x" id="d-close" aria-label="Tutup">×</button>
+  <h4 id="d-title"></h4>
+  <div class="meta" id="d-meta"></div>
+  <table><tbody id="d-rows"></tbody></table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+// Roles per company: [role, status, date]
+const A = {
+  "Allianz":[["Strategy Lead (ID)","applied","23 Okt"],["Sr Manager, Ops & IT Strategy Planning, Asia (SG, posting filled)","applied","24 Okt"],["Senior Consultant (MY)","applied","24 Okt"],["AI Automation Lead (MY)","withdrawn","24 Okt"]],
+  "Zurich Insurance":[["Digital Project Manager","applied","24 Okt"],["Digital Project Manager (lamaran lama)","rejected","29 Jan"]],
+  "Microsoft":[["Data Center Project Manager","rejected","12 Nov"]],
+  "Accenture":[["Consulting – Industry Banking","applied","5 Nov"]],
+  "PwC":[["PwC South East Asia Consulting (LinkedIn, viewed)","applied","~30 Nov"]],
+  "Deloitte":[["FS Transformation, Process Optimisation & AI, Manager (LinkedIn) – rejected via LinkedIn","rejected","2 Des"]],
+  "Grab":[["Regional Head of PMTO Strategy","rejected","2 Nov"]],
+  "GoTo (Gojek / Tokopedia)":[["Application (dari chat)","applied","Nov"]],
+  "Shopee (Sea Group)":[["AI PM BI&A","applied","8 Nov"],["Product Management (SPX)","applied","8 Nov"],["Senior Strategic Project","applied","9 Nov"],["AI PMO","applied","9 Nov"],["Sea COO Office","applied","Nov"]],
+  "Traveloka":[["Senior Technical PM – Flight","rejected","18 Nov"]],
+  "Xendit":[["PM Developer Experience","applied","5 Nov"],["Senior PM XenPlatform","applied","10 Nov"],["Senior Implementations Manager","rejected","17 Nov"]],
+  "Tiket.com (Blibli Tiket Group)":[["Senior PM I (Pricing)","applied","10 Nov"],["PM (Retention & Reactivation)","applied","11 Nov"]],
+  "TikTok (ByteDance)":[["Strategic Programs & AI Transformation Manager – GBS (LinkedIn)","applied","24 Nov"]],
+  "BCG (Boston Consulting Group)":[["Project Leader to Principal, Tech & Digital Advantage","rejected","27 Okt"]],
+  "CTBC Bank":[["Core Application Lead","applied","20 Nov*"],["IT Infra Data Center & Special Project Lead","applied","20 Nov*"]],
+  "Akulaku":[["Via Dealls (cold, tidak ada respons)","applied","Okt"]],
+  "Kredivo":[["PM Core Banking (Loan Product) – LinkedIn Easy Apply","applied","1 Des"]],
+  "Kawan Lama Group":[["IT Business Partner Manager (LinkedIn)","applied","1 Des"]],
+  "AXA / AXA Group":[["Current employer (Strategic Planner – Digital Ops)","employer",""]],
+  "AXA Mandiri":[["Group company of current employer","employer",""]],
+  "Astra International":[["Ex-employer 2017–2021","employer",""]],
+  "Astra International / Astra Group":[["Ex-employer 2017–2021","employer",""]],
+  "Metrodata Electronics":[["Ex-employer 2015–2017","employer",""]],
+  "R/GA":[["Ex-employer 2021–2023","employer",""]],
+  "Deeeplabs":[["Ex-employer 2023–2024","employer",""]],
+  // outside list
+  "FWD":[["PMO Manager","applied","25 Okt"]],
+  "AIA":[["IT Business Partners (JR-63068)","applied","26 Okt"]],
+  "Generali":[["Talent pool","applied","26 Okt"]],
+  "Manulife":[["AI Product Owner & Initiatives Lead","applied","1 Des"],["Product Implementation Manager","rejected","20 Nov"],["Proposition Design & Dev Lead (draft, tidak disubmit)","withdrawn","—"]],
+  "Sequis Life":[["IT Business Analyst (In-house Dev) Dept Head – HR interview 4 Des 14:30 WIB","interview","1 Des"]],
+  "Monee (Sea)":[["Sr Project Mgmt, Credit Ops – rejected after HR interview","rejected","2 Des"],["PMO – Insurance","applied","9 Nov"],["Product Manager Credit","applied","9 Nov"]],
+  "SeaBank Indonesia":[["Business Project Manager (LinkedIn)","applied","10 Nov"]],
+  "Bank Neo Commerce":[["Head of Banking Platform Project Manager (LinkedIn)","applied","10 Nov"]],
+  "BCA Digital (blu)":[["Product Owner (AI Project)","applied","20 Nov*"],["Product Owner (Lending)","applied","1 Des"]],
+  "Bank Jago (DKatalis)":[["Senior Product Manager - Servicing (Greenhouse)","applied","4 Des"]],
+  "Aliz":[["Senior IT Project Manager (JazzHR)","applied","4 Des"]],
+  "DANA":[["Project Management Officer (lending, career.dana.id)","applied","4 Des"]],
+  "Superbank":[["Customer Experience Process & Services Lead","applied","20 Nov*"]],
+  "Allo Bank":[["IT Governance","applied","20 Nov*"]],
+  "Home Credit":[["2 roles","applied","3 & 9 Nov"]],
+  "HashMicro":[["Product Manager – quick call","interview","10 Nov"]],
+  "BHT":[["IT Technical Delivery Manager – CV dikirim, tunggu jadwal","interview","10 Nov"]],
+  "Lenovo":[["AIDCS – Senior Technical PM","applied","11 Nov"]],
+  "CADDi":[["AI Transformation Lead – Bangkok (LinkedIn)","applied","1 Des"]],
+  "Kodebaze":[["Senior IT Project Manager (Malaysia, LinkedIn)","applied","29 Nov"]],
+  "Glints":[["Project Manager (LinkedIn)","applied","1 Des"]],
+  "Logisly":[["CEO Office Manager","rejected","2 Nov"]],
+  "MSC":[["Application (dari chat)","applied","Nov"]],
+  "ParagonCorp":[["Finance Project Transformation + 1 role","applied","5 & 8 Nov"]],
+  "JEC Eye Hospitals":[["Application (dari chat)","applied","Nov"]],
+  "PT Amber Solusi":[["Application","applied","3 Nov"]],
+  "Pan & Company":[["Application (dari chat)","applied","Nov"]],
+  "Michael Page":[["VP PM Payment Platform","applied","9 Nov"],["Head of Product Mgmt FinTech","applied","9 Nov"],["PMO Sr Manager BPI","applied","9 Nov"],["PM Payments Tech","applied","9 Nov"],["Digital PM","applied","9 Nov"]],
+  "Norvex Jobs":[["IT Manager (klien tambang)","applied","25 Okt"]],
+  "eFinancialCareers":[["6 lamaran (perusahaan belum tercatat)","applied","19 Nov"]],
+  "Green Climate Fund":[["Technology Business Partner Specialist (Incheon) – preparing","planned","18 Nov"]],
+  "Mastercard":[["Managing Consultant, Jakarta (LinkedIn Easy Apply)","applied","4 Des"]],
+  "Flex":[["Information Technology Manager, Batam (LinkedIn Easy Apply)","applied","4 Des"]],
+};
+
+const LANES = [
+ {id:"P1",name:"P1 — Primary target",sub:"Highest career relevance",groups:[
+  ["Financial Services, Banking & Insurance",["DBS Bank","UOB","OCBC","Bank Central Asia (BCA)","Bank Mandiri","MUFG Bank","Allianz","Zurich Insurance","Prudential","AXA / AXA Group"]],
+  ["Technology, Cloud & Enterprise",["Microsoft","Salesforce","Google","SAP","ServiceNow","Oracle","IBM","Accenture","NTT DATA"]],
+  ["Strategy, Tech & Business Consulting",["PwC","Deloitte","EY","KPMG","Mercer","Aon","Kearney","Protiviti"]],
+  ["Digital Platforms, E-commerce & Fintech",["Grab","GoTo (Gojek / Tokopedia)","Shopee (Sea Group)","Traveloka","Agoda","Xendit","DANA","Tiket.com (Blibli Tiket Group)"]]]},
+ {id:"P2",name:"P2 — High-value / aspirational",sub:"Stretch targets",groups:[
+  ["Global Technology & Hardware",["NVIDIA","AMD","Intel","Qualcomm","Huawei","Xiaomi","Meta","TikTok (ByteDance)"]],
+  ["Technology & SaaS",["Dynatrace","Asana","Atlassian (Jira / Trello)","Odoo","Devoteam","Provectus"]],
+  ["Elite Strategy & Specialized Consulting",["BCG (Boston Consulting Group)","Strategy& (PwC)","Frost & Sullivan","Korn Ferry","Egon Zehnder","Nomura Research Institute"]],
+  ["Travel Tech & Digital Lifestyle",["Booking.com","Trip.com Group","Travelport","Emirates Group"]],
+  ["Banking & Financial Technology",["BRI","Bank SMBC Indonesia","PermataBank","Kredivo","Flip","OVO","Brankas"]],
+  ["Industry, Engineering & Digital Transformation",["Siemens","Schneider Electric","Thales","Dassault Systèmes","Maersk","SLB (Schlumberger)"]]]},
+ {id:"P3",name:"P3 — Selective target",sub:"Depends on role & compensation",groups:[
+  ["Banking, Insurance & Fintech",["QNB Indonesia","CTBC Bank","Amar Bank","MSIG","IFG","Qoala","Akulaku","Maucash","Akseleran","Cermati","Indodana","Finku","Peakflo"]],
+  ["Health, Pharma & Health Tech",["Roche","Johnson & Johnson","Abbott","Haleon","Halodoc","IQVIA","Kantar (Healthcare Research)"]],
+  ["Enterprise IT, SI & Services",["Tata Consultancy Services (TCS)","Wipro","Metrodata Electronics","Anabatic Technologies","Sigmatech","Mekari","iSeller","Rootcloud"]],
+  ["E-commerce, Retail & Logistics",["Blibli","Lazada","Ninja Van","Sirclo","Sociolla","Astro","Jubelio","Mobbi","Runchise","Kawan Lama Group"]],
+  ["Industrial, Manufacturing & Conglomerates",["Astra International / Astra Group","Sinar Mas Group","Charoen Pokphand Indonesia (CP Group)","Chandra Asri Group","Petrosea","Freeport-McMoRan","Orica"]],
+  ["Professional Services",["Grant Thornton"]]]},
+ {id:"P4",name:"P4 — Opportunistic",sub:"Role-specific",groups:[
+  ["Industry, Energy & Property",["Lippo Group","Ciputra Group","Agip / Eni","APG Westkampar","Delos"]],
+  ["Retail, Consumer & Lifestyle",["Seven Retail","Baltini"]],
+  ["Engineering, Electronics & Security",["DJI","SECOM"]],
+  ["Digital Media & Creative",["Canva","Nas Daily","X (formerly Twitter)"]],
+  ["Existing / previous employers",["AXA Mandiri","Astra International","Metrodata Electronics","R/GA","Deeeplabs"]]]},
+ {id:"OUT",name:"Di luar Master List",sub:"Sudah dilamar tapi belum masuk list",groups:[
+  ["Insurance",["FWD","AIA","Generali","Manulife","Sequis Life"]],
+  ["Digital bank & fintech",["Monee (Sea)","SeaBank Indonesia","Bank Neo Commerce","BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","Home Credit","Mastercard"]],
+  ["Tech, SaaS & platforms",["HashMicro","BHT","Lenovo","CADDi","Kodebaze","Glints","Logisly","MSC","Aliz"]],
+  ["Other industries",["ParagonCorp","JEC Eye Hospitals","PT Amber Solusi","Pan & Company","Green Climate Fund","Flex"]],
+  ["Recruiters & job platforms",["Michael Page","Norvex Jobs","eFinancialCareers"]]]}
+];
+
+const RANK = {interview:5,applied:4,planned:3,rejected:2,withdrawn:1,employer:0};
+function statusOf(name){
+  const r = A[name]; if(!r) return "none";
+  let best = null;
+  for(const [, s] of r){ if(best===null || RANK[s]>RANK[best]) best = s; }
+  if(best==="withdrawn") return "rejected";
+  return best;
+}
+const ICON = {interview:"★",applied:"✓",rejected:"✕",planned:"…",employer:"◆",none:""};
+const LABEL = {interview:"Interview",applied:"Applied, waiting",rejected:"Rejected / closed",planned:"Planned",employer:"Current / ex-employer",none:"Belum apply",withdrawn:"Withdrawn / not submitted"};
+
+// counts (unique companies, excluding employers duplicates)
+const seen = new Map();
+LANES.forEach(l=>l.groups.forEach(([,cs])=>cs.forEach(c=>{ if(!seen.has(c)) seen.set(c,{s:statusOf(c),lane:l.id}); })));
+const cnt = {interview:0,applied:0,rejected:0,planned:0,employer:0,none:0};
+seen.forEach(v=>cnt[v.s]++);
+let roles=0; Object.values(A).forEach(r=>r.forEach(x=>{ if(["applied","interview","rejected"].includes(x[1])) roles+= x[0].startsWith("6 lamaran")?6:(x[0].startsWith("2 roles")?2:1); }));
+const appliedCos = cnt.interview+cnt.applied+cnt.rejected;
+const masterTotal = [...seen.values()].filter(v=>v.lane!=="OUT").length;
+const masterApplied = [...seen.values()].filter(v=>v.lane!=="OUT" && ["interview","applied","rejected"].includes(v.s)).length;
+
+document.getElementById("kpis").innerHTML = [
+  ["", appliedCos, "perusahaan sudah dilamar"],
+  ["", "~"+roles, "total lamaran (role)"],
+  ["k-interview", cnt.interview, "di tahap interview"],
+  ["k-applied", cnt.applied, "menunggu kabar"],
+  ["k-rejected", cnt.rejected, "rejected / closed"],
+  ["", masterApplied+" / "+masterTotal, "Master List sudah dilamar"],
+].map(([c,b,s])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join("");
+
+const total = seen.size;
+const barOrder = [["interview","--s-interview"],["applied","--s-applied"],["rejected","--s-rejected"],["planned","--s-planned"],["employer","--s-employer"],["none","--line"]];
+document.getElementById("bar").innerHTML = barOrder.map(([k,v])=>cnt[k]?`<i title="${LABEL[k]}: ${cnt[k]}" style="width:${cnt[k]/total*100}%;background:var(${v})"></i>`:"").join("");
+
+const lanesEl = document.getElementById("lanes");
+LANES.forEach(l=>{
+  const sec = document.createElement("section"); sec.className="lane";
+  const all = l.groups.flatMap(g=>g[1]);
+  const ap = all.filter(c=>["interview","applied","rejected"].includes(statusOf(c))).length;
+  sec.innerHTML = `<div class="lane-head"><span class="tag">${l.id}</span><h2>${l.name}</h2><small>${l.sub} · ${ap} dari ${all.length} sudah dilamar</small></div><div class="grid"></div>`;
+  const grid = sec.querySelector(".grid");
+  l.groups.forEach(([g,cs])=>{
+    const gap = cs.filter(c=>["interview","applied","rejected"].includes(statusOf(c))).length;
+    const box = document.createElement("div"); box.className="box";
+    box.innerHTML = `<h3><span>${g}</span><em>${gap}/${cs.length}</em></h3><div class="chips"></div>`;
+    const chips = box.querySelector(".chips");
+    cs.forEach(c=>{
+      const s = statusOf(c);
+      const b = document.createElement("button");
+      b.className = "chip "+s; b.dataset.s = s; b.dataset.n = c.toLowerCase();
+      const n = A[c] ? A[c].filter(x=>x[1]!=="employer").length : 0;
+      b.innerHTML = `${ICON[s]?`<span class="ico" aria-hidden="true">${ICON[s]}</span>`:""}<span>${c}</span>${n>1?`<span class="n">×${n}</span>`:""}`;
+      b.setAttribute("aria-label", `${c}: ${LABEL[s]}`);
+      b.addEventListener("click",()=>openDrawer(c,l,g));
+      chips.appendChild(b);
+    });
+    grid.appendChild(box);
+  });
+  lanesEl.appendChild(sec);
+});
+
+const drawer = document.getElementById("drawer");
+function openDrawer(c,l,g){
+  const s = statusOf(c);
+  document.getElementById("d-title").textContent = c;
+  document.getElementById("d-meta").textContent = `${l.id} · ${g} · ${LABEL[s]}`;
+  const rows = A[c] || [];
+  document.getElementById("d-rows").innerHTML = rows.length
+    ? rows.map(([r,st,d])=>`<tr><td>${r}</td><td class="st ${st}">${LABEL[st]}</td><td>${d}</td></tr>`).join("")
+    : `<tr><td colspan="3">Belum ada lamaran tercatat.</td></tr>`;
+  drawer.hidden = false;
+}
+document.getElementById("d-close").addEventListener("click",()=>drawer.hidden=true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") drawer.hidden=true; });
+
+let filter="all", q="";
+function apply(){
+  document.querySelectorAll(".chip").forEach(ch=>{
+    const s = ch.dataset.s;
+    let ok = filter==="all" || s===filter || (filter==="appliedAny" && ["interview","applied","rejected"].includes(s));
+    if(q && !ch.dataset.n.includes(q)) ok=false;
+    ch.classList.toggle("dim",!ok);
+  });
+}
+document.querySelectorAll(".tools button").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll(".tools button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  apply();
+}));
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();apply();});
+// ---------- Mind map ----------
+const COLOR = {interview:"--s-interview",applied:"--s-applied",rejected:"--s-rejected",planned:"--s-planned",employer:"--s-employer",none:"--s-none-fg"};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let onlyApplied=false, mmBuilt=false, zoomer, gRoot, svgSel;
+const collapsed = new Set();
+const TAX = [
+ ["Financial Services",[
+  ["Bank",["DBS Bank","UOB","OCBC","Bank Central Asia (BCA)","Bank Mandiri","MUFG Bank","BRI","Bank SMBC Indonesia","PermataBank","QNB Indonesia","CTBC Bank","Amar Bank"]],
+  ["Digital bank",["BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","SeaBank Indonesia","Bank Neo Commerce"]],
+  ["Insurance",["Allianz","Zurich Insurance","Prudential","AXA / AXA Group","AXA Mandiri","FWD","AIA","Generali","Manulife","Sequis Life","MSIG","IFG","Qoala"]],
+  ["Fintech & lending",["Xendit","DANA","Kredivo","Flip","OVO","Brankas","Monee (Sea)","Home Credit","Mastercard","Akulaku","Maucash","Akseleran","Cermati","Indodana","Finku","Peakflo"]]]],
+ ["IT & Technology",[
+  ["Big tech & cloud",["Microsoft","Google","Salesforce","SAP","ServiceNow","Oracle","IBM","Meta","TikTok (ByteDance)","X (formerly Twitter)"]],
+  ["Hardware & devices",["NVIDIA","AMD","Intel","Qualcomm","Huawei","Xiaomi","Lenovo","Flex","DJI"]],
+  ["SaaS & software",["HashMicro","CADDi","Kodebaze","Dynatrace","Asana","Atlassian (Jira / Trello)","Odoo","Mekari","iSeller","Rootcloud","Jubelio","Runchise","Canva"]],
+  ["IT consultant & SI",["Accenture","NTT DATA","BHT","Aliz","Devoteam","Provectus","Tata Consultancy Services (TCS)","Wipro","Metrodata Electronics","Anabatic Technologies","Sigmatech","Deeeplabs"]]]],
+ ["Consulting & Services",[
+  ["Big 4 & audit",["PwC","Deloitte","EY","KPMG","Grant Thornton"]],
+  ["Strategy consultant",["BCG (Boston Consulting Group)","Strategy& (PwC)","Kearney","Pan & Company"]],
+  ["HR, risk & research",["Mercer","Aon","Protiviti","Korn Ferry","Egon Zehnder","Frost & Sullivan","Nomura Research Institute","Kantar (Healthcare Research)"]],
+  ["Recruiter & agency",["Michael Page","Norvex Jobs","eFinancialCareers","Glints","R/GA"]]]],
+ ["Digital & Commerce",[
+  ["Super app & e-commerce",["Grab","GoTo (Gojek / Tokopedia)","Shopee (Sea Group)","Blibli","Lazada","Sirclo","Sociolla","Astro"]],
+  ["Travel",["Traveloka","Tiket.com (Blibli Tiket Group)","Agoda","Booking.com","Trip.com Group","Travelport","Emirates Group"]],
+  ["Logistics & shipping",["Logisly","MSC","Ninja Van","Maersk"]],
+  ["Retail & consumer",["Kawan Lama Group","ParagonCorp","Seven Retail","Baltini","Mobbi"]]]],
+ ["Industry & Energy",[
+  ["Engineering & industrial tech",["Siemens","Schneider Electric","Thales","Dassault Systèmes","SECOM"]],
+  ["Energy & mining",["SLB (Schlumberger)","Petrosea","Freeport-McMoRan","Orica","Agip / Eni","APG Westkampar","Chandra Asri Group"]],
+  ["Conglomerate & property",["Astra International / Astra Group","Sinar Mas Group","Charoen Pokphand Indonesia (CP Group)","Lippo Group","Ciputra Group","Delos"]]]],
+ ["Health & Others",[
+  ["Pharma & health",["Roche","Johnson & Johnson","Abbott","Haleon","Halodoc","IQVIA","JEC Eye Hospitals"]],
+  ["Other",["Green Climate Fund","Nas Daily","PT Amber Solusi"]]]]
+];
+const WHERE = new Map();
+LANES.forEach(l=>l.groups.forEach(([g,cs])=>cs.forEach(c=>{ if(!WHERE.has(c)) WHERE.set(c,{lane:l,group:g}); })));
+const isApp = c=>["interview","applied","rejected"].includes(statusOf(c));
+function buildData(){
+  return {name:"root",kind:"root",children:TAX.map(([ind,subs])=>({name:ind,kind:"lane",all:subs.flatMap(x=>x[1]),children:
+    subs.map(([sub,cs])=>{
+      const id=ind+"|"+sub;
+      const kids=cs.filter(c=>!onlyApplied||isApp(c)).map(c=>({name:c,kind:"co",s:statusOf(c),lane:WHERE.get(c).lane,group:ind+" › "+sub}));
+      const shut=collapsed.has(id);
+      return {name:sub,kind:"grp",id,children:shut?[]:kids,hiddenCount:shut?kids.length:0,total:kids.length};
+    }).filter(g=>g.total>0)}))};
+}
+function drawMind(){
+  if(!window.d3){document.getElementById("mm-wrap").insertAdjacentHTML("beforeend",'<p style="padding:16px">Mind map butuh koneksi ke cdnjs. Coba muat ulang halaman.</p>');return;}
+  const svg = d3.select("#mm"); svgSel=svg;
+  svg.selectAll("*").remove();
+  gRoot = svg.append("g");
+  const root = d3.hierarchy(buildData());
+  const leaves = root.leaves().length;
+  const R = Math.max(300, leaves*17/(2*Math.PI));
+  d3.cluster().size([2*Math.PI, R]).separation((a,b)=>(a.parent===b.parent?1:1.6))(root);
+  // pull lane + group rings to fixed radii
+  root.each(d=>{ if(d.depth===1) d.y=R*0.40; if(d.depth===2) d.y=R*0.70; if(d.depth===3) d.y=R; });
+  const pt=(a,r)=>[r*Math.cos(a-Math.PI/2), r*Math.sin(a-Math.PI/2)];
+  gRoot.append("g").selectAll("path").data(root.links()).join("path").attr("class","mm-link")
+    .attr("d",d3.linkRadial().angle(d=>d.x).radius(d=>d.y))
+    .attr("stroke",d=>d.target.depth===3 && d.target.data.s!=="none"?css(COLOR[d.target.data.s]):null)
+    .attr("stroke-opacity",d=>d.target.depth===3 && d.target.data.s!=="none"?0.55:1);
+  const node = gRoot.append("g").selectAll("g").data(root.descendants()).join("g").attr("class","mm-node")
+    .attr("transform",d=>`translate(${pt(d.x,d.y)})`);
+  // root
+  node.filter(d=>d.depth===0).call(g=>{
+    g.append("circle").attr("r",54).attr("fill",css("--accent"));
+    g.append("text").attr("text-anchor","middle").attr("dy","-0.2em").style("font-family","var(--display)").style("font-weight",800).style("font-size","14px").attr("fill",css("--bg")).style("fill",css("--bg")).text("Ray's");
+    g.append("text").attr("text-anchor","middle").attr("dy","1.1em").style("font-family","var(--display)").style("font-weight",800).style("font-size","14px").style("fill",css("--bg")).text("job list");
+  });
+  // lanes
+  node.filter(d=>d.depth===1).call(g=>{
+    g.append("rect").attr("x",d=>-(d.data.name.length*3.9+14)).attr("y",-18).attr("width",d=>d.data.name.length*7.8+28).attr("height",36).attr("rx",18).attr("fill",css("--surface")).attr("stroke",css("--accent")).attr("stroke-width",2);
+    g.append("text").attr("text-anchor","middle").attr("dy","-0.05em").style("font-weight",700).style("font-size","13px").text(d=>d.data.name);
+    g.append("text").attr("text-anchor","middle").attr("dy","1.15em").style("font-size","9.5px").style("fill",css("--muted")).text(d=>{
+      const cs=d.data.all; return cs.filter(isApp).length+"/"+cs.length+" applied";});
+  });
+  // groups
+  node.filter(d=>d.depth===2).style("cursor","pointer").on("click",(e,d)=>{ const id=d.data.id; collapsed.has(id)?collapsed.delete(id):collapsed.add(id); drawMind(); })
+   .call(g=>{
+    g.append("circle").attr("r",5).attr("fill",d=>d.data.hiddenCount?css("--accent"):css("--surface")).attr("stroke",css("--accent")).attr("stroke-width",1.5);
+    g.append("text").attr("dy","0.32em").style("font-size","10.5px").style("font-weight",600).style("fill",css("--muted"))
+      .attr("transform",d=>{const deg=d.x*180/Math.PI-90; return `rotate(${deg}) translate(${8},0) ${deg>90?"rotate(180)":""}`; })
+      .attr("text-anchor",d=>d.x*180/Math.PI-90>90?"end":"start")
+      .text(d=>{const n=d.data.name; const t=n.length>22?n.slice(0,21)+"…":n; return d.data.hiddenCount?`${t} (+${d.data.hiddenCount})`:t;});
+  });
+  // companies
+  node.filter(d=>d.depth===3).style("cursor","pointer").on("click",(e,d)=>openDrawer(d.data.name,d.data.lane,d.data.group))
+   .call(g=>{
+    g.append("circle").attr("r",d=>d.data.s==="none"?2.5:4.5).attr("fill",d=>d.data.s==="none"?css("--surface"):css(COLOR[d.data.s])).attr("stroke",d=>css(COLOR[d.data.s])).attr("stroke-width",1);
+    g.append("text").attr("dy","0.32em").style("font-size","10.5px")
+      .style("font-weight",d=>["interview","applied"].includes(d.data.s)?600:400)
+      .style("fill",d=>d.data.s==="none"?css("--muted"):css(COLOR[d.data.s]))
+      .style("text-decoration",d=>d.data.s==="rejected"?"line-through":null)
+      .attr("transform",d=>{const deg=d.x*180/Math.PI-90; return `rotate(${deg}) translate(8,0) ${deg>90?"rotate(180)":""}`; })
+      .attr("text-anchor",d=>d.x*180/Math.PI-90>90?"end":"start")
+      .text(d=>(ICON[d.data.s]?ICON[d.data.s]+" ":"")+d.data.name);
+    g.append("title").text(d=>`${d.data.name}: ${LABEL[d.data.s]}`);
+  });
+  zoomer = d3.zoom().scaleExtent([0.2,4]).on("zoom",e=>gRoot.attr("transform",e.transform));
+  svg.call(zoomer);
+  fitMind(R+190);
+}
+let lastExtent=600;
+function fitMind(ext){
+  if(ext) lastExtent=ext;
+  const w=document.getElementById("mm-wrap").clientWidth, h=document.getElementById("mm-wrap").clientHeight;
+  const k=Math.min(w,h)/(2*lastExtent);
+  svgSel.call(zoomer.transform, d3.zoomIdentity.translate(w/2,h/2).scale(k));
+}
+document.getElementById("mm-applied").addEventListener("click",e=>{onlyApplied=!onlyApplied;e.currentTarget.setAttribute("aria-pressed",onlyApplied);drawMind();});
+document.getElementById("mm-fit").addEventListener("click",()=>fitMind());
+const mq = matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?.("change",()=>{ if(mmBuilt) drawMind(); });
+new MutationObserver(()=>{ if(mmBuilt) drawMind(); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+function route(){
+  const mind = location.hash==="#mindmap";
+  document.getElementById("view-tiers").hidden = mind;
+  document.getElementById("view-mind").hidden = !mind;
+  document.getElementById("t-tiers").setAttribute("aria-current", mind?"false":"page");
+  document.getElementById("t-mind").setAttribute("aria-current", mind?"page":"false");
+  if(mind){ drawMind(); mmBuilt=true; }
+}
+window.addEventListener("hashchange",route); route();
+</script>
