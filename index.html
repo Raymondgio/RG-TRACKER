@@ -82,7 +82,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .drawer td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
 .drawer td:last-child{font-family:var(--mono);white-space:nowrap;color:var(--muted);font-size:11.5px}
 .st{font-weight:600}
-.st.interview{color:var(--s-interview)} .st.applied{color:var(--s-applied)} .st.rejected{color:var(--s-rejected)} .st.planned{color:var(--s-planned)} .st.withdrawn{color:var(--muted)}
+.st.interview{color:var(--s-interview)} .st.applied{color:var(--s-applied)} .st.rejected{color:var(--s-rejected)} .st.planned{color:var(--s-planned)} .st.withdrawn{color:var(--muted)} .st.closed{color:var(--muted)}
 .drawer .x{float:right;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
 .notes{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:13px}
 .notes h2{font-family:var(--display);font-size:15px;color:var(--fg);margin:0 0 6px}
@@ -122,7 +122,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <span><i class="dot" style="background:var(--s-planned)"></i>Planned / preparing</span>
       <span><i class="dot" style="background:var(--s-employer-bg);border:1px dotted var(--s-employer)"></i>Current / ex-employer</span>
       <span><i class="dot" style="background:var(--s-none-bg);border:1px solid var(--line)"></i>Belum apply</span>
-      <span><b style="font-family:var(--mono);font-size:11px">x/y</b> = role sudah ada hasil (interview / rejected) / total role dilamar · klik untuk detail</span>
+      <span><b style="font-family:var(--mono);font-size:11px">x/y</b> = role sudah ada hasil (interview / rejected / posting closed) / total role dilamar · klik untuk detail</span>
     </div>
   </section>
 
@@ -152,6 +152,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <h2>Catatan data</h2>
     <ul>
       <li>Status diambil dari tracker chat (25 Okt – 20 Nov) dan Gmail sampai 4 Des 2026 (semua email konfirmasi LinkedIn sudah dicek). Lamaran tanpa email konfirmasi bisa terlewat.</li>
+      <li>Michael Page (cek mypage 4 Des): 4 lamaran aktif (9 Nov) dan 15 posting sudah ditutup tanpa kabar. Nama klien tidak disebut di iklan, hanya jenis perusahaan.</li>
       <li>BCA Digital (blu), Superbank, Allo Bank dan CTBC ditandai applied berdasarkan keputusan apply 20 Nov; belum ada email konfirmasi di Gmail.</li>
       <li>6 lamaran via eFinancialCareers (19 Nov) belum jelas nama perusahaannya. Role "Strategic Programs &amp; AI Transformation Manager – GBS" ternyata TikTok dan terkirim 24 Nov (email konfirmasi LinkedIn).</li>
       <li>4 Des: Sequis Life HR interview hari ini 14:30–15:00 WIB. Monee Credit Ops dan Deloitte rejected 2 Des. Interview HashMicro dan BHT terakhir update 10–17 Nov: cek apakah masih jalan.</li>
@@ -223,7 +224,7 @@ const A = {
   "JEC Eye Hospitals":[["Application (dari chat)","applied","Nov"]],
   "PT Amber Solusi":[["Application","applied","3 Nov"]],
   "Pan & Company":[["Application (dari chat)","applied","Nov"]],
-  "Michael Page":[["VP PM Payment Platform","applied","9 Nov"],["Head of Product Mgmt FinTech","applied","9 Nov"],["PMO Sr Manager BPI","applied","9 Nov"],["PM Payments Tech","applied","9 Nov"],["Digital PM","applied","9 Nov"]],
+  "Michael Page":[["Head of Product Management - FinTech (unicorn fintech platform, Jakarta) · JN-092026-7109961 · consultant Hermawan Rahardjo", "applied", "9 Nov"], ["Digital Product Manager (mining company, Jakarta Selatan) · JN-092026-7111130 · consultant Bernhard Maka", "applied", "9 Nov"], ["Project Manager - Payments Technology (global payments processor, APAC) · JN-072026-7060645 · consultant Hermawan Rahardjo", "applied", "9 Nov"], ["PMO Senior Manager - Business Process Improvement (national F&B/retail, Malang, WFO) · JN-032026-6963285 · consultant Felix Gustaf", "applied", "9 Nov"], ["Associate Product Manager (Jakarta) – posting closed, no reply", "closed", "—"], ["Investment Principal - Venture Capital (Jakarta) – posting closed, no reply", "closed", "—"], ["Head of IT Office - Series B+ Fintech Platform (WFA) – posting closed, no reply", "closed", "—"], ["IT Manager (Jakarta) – posting closed, no reply", "closed", "—"], ["Lead Product Manager - Fintech Lending (Jakarta) – posting closed, no reply", "closed", "—"], ["Project Manager - Healthcare Software (Jakarta) – posting closed, no reply", "closed", "—"], ["Lead Product Manager (Fintech, South Jakarta) – posting closed, no reply", "closed", "—"], ["Senior Product Owner (Jakarta) – posting closed, no reply", "closed", "—"], ["Product Manager (Ethical) - Multinational Pharma – posting closed, no reply", "closed", "—"], ["Product Manager (all levels) - Pricing, Marketing Tech – posting closed, no reply", "closed", "—"], ["Head of IT - Insurance (South Jakarta) – posting closed, no reply", "closed", "—"], ["IT Director - Consumer Goods – posting closed, no reply", "closed", "—"], ["Digital Product Owner - Industrial – posting closed, no reply", "closed", "—"], ["Head of System Integration - Banking & FSI – posting closed, no reply", "closed", "—"], ["VP Product Manager - Payment Platform (Indonesia) – posting closed, no reply", "closed", "—"]],
   "Norvex Jobs":[["IT Manager (klien tambang)","applied","25 Okt"]],
   "eFinancialCareers":[["6 lamaran (perusahaan belum tercatat)","applied","19 Nov"]],
   "Green Climate Fund":[["Technology Business Partner Specialist (Incheon) – preparing","planned","18 Nov"]],
@@ -265,26 +266,26 @@ const LANES = [
   ["Recruiters & job platforms",["Michael Page","Norvex Jobs","eFinancialCareers"]]]}
 ];
 
-const RANK = {interview:5,applied:4,planned:3,rejected:2,withdrawn:1,employer:0};
+const RANK = {interview:5,applied:4,planned:3,rejected:2,closed:2,withdrawn:1,employer:0};
 function statusOf(name){
   const r = A[name]; if(!r) return "none";
   let best = null;
   for(const [, s] of r){ if(best===null || RANK[s]>RANK[best]) best = s; }
-  if(best==="withdrawn") return "rejected";
+  if(best==="withdrawn"||best==="closed") return "rejected";
   return best;
 }
 const ICON = {interview:"★",applied:"✓",rejected:"✕",planned:"…",employer:"◆",none:""};
 const W = r => r.startsWith("6 lamaran")?6:(r.startsWith("2 roles")?2:1);
-const DONE = ["interview","offer","rejected","withdrawn"];
+const DONE = ["interview","offer","rejected","withdrawn","closed"];
 function rc(c){ let t=0,d=0; (A[c]||[]).forEach(([r,s])=>{ if(s==="employer"||s==="planned") return; t+=W(r); if(DONE.includes(s)) d+=W(r); }); return {d,t}; }
-const LABEL = {interview:"Interview",applied:"Applied, waiting",rejected:"Rejected / closed",planned:"Planned",employer:"Current / ex-employer",none:"Belum apply",withdrawn:"Withdrawn / not submitted"};
+const LABEL = {interview:"Interview",applied:"Applied, waiting",rejected:"Rejected / closed",planned:"Planned",employer:"Current / ex-employer",none:"Belum apply",withdrawn:"Withdrawn / not submitted",closed:"Posting closed"};
 
 // counts (unique companies, excluding employers duplicates)
 const seen = new Map();
 LANES.forEach(l=>l.groups.forEach(([,cs])=>cs.forEach(c=>{ if(!seen.has(c)) seen.set(c,{s:statusOf(c),lane:l.id}); })));
 const cnt = {interview:0,applied:0,rejected:0,planned:0,employer:0,none:0};
 seen.forEach(v=>cnt[v.s]++);
-let roles=0; Object.values(A).forEach(r=>r.forEach(x=>{ if(["applied","interview","rejected"].includes(x[1])) roles+= x[0].startsWith("6 lamaran")?6:(x[0].startsWith("2 roles")?2:1); }));
+let roles=0; Object.values(A).forEach(r=>r.forEach(x=>{ if(["applied","interview","rejected","closed"].includes(x[1])) roles+= x[0].startsWith("6 lamaran")?6:(x[0].startsWith("2 roles")?2:1); }));
 const appliedCos = cnt.interview+cnt.applied+cnt.rejected;
 const masterTotal = [...seen.values()].filter(v=>v.lane!=="OUT").length;
 const masterApplied = [...seen.values()].filter(v=>v.lane!=="OUT" && ["interview","applied","rejected"].includes(v.s)).length;
