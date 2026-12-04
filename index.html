@@ -67,7 +67,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .box h3 em{font-style:normal;font-family:var(--mono);text-transform:none;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:inherit;font-size:12.5px;line-height:1.3;border-radius:6px;padding:4px 8px;cursor:pointer;border:1px solid var(--line);background:var(--s-none-bg);color:var(--s-none-fg);display:inline-flex;align-items:center;gap:5px;text-align:left}
-.chip .n{font-family:var(--mono);font-size:10.5px;opacity:.85}
+.chip .n{font-family:var(--mono);font-size:10.5px;padding:0 5px;border-radius:4px;background:var(--surface);border:1px solid currentColor;opacity:.9;text-decoration:none;display:inline-block}
 .chip.interview{background:var(--s-interview-bg);color:var(--s-interview);border-color:var(--s-interview);font-weight:600}
 .chip.applied{background:var(--s-applied-bg);color:var(--s-applied);border-color:var(--s-applied);font-weight:600}
 .chip.rejected{background:var(--s-rejected-bg);color:var(--s-rejected);border-color:var(--s-rejected);text-decoration:line-through;text-decoration-thickness:1px}
@@ -122,6 +122,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <span><i class="dot" style="background:var(--s-planned)"></i>Planned / preparing</span>
       <span><i class="dot" style="background:var(--s-employer-bg);border:1px dotted var(--s-employer)"></i>Current / ex-employer</span>
       <span><i class="dot" style="background:var(--s-none-bg);border:1px solid var(--line)"></i>Belum apply</span>
+      <span><b style="font-family:var(--mono);font-size:11px">x/y</b> = role sudah ada hasil (interview / rejected) / total role dilamar · klik untuk detail</span>
     </div>
   </section>
 
@@ -273,6 +274,9 @@ function statusOf(name){
   return best;
 }
 const ICON = {interview:"★",applied:"✓",rejected:"✕",planned:"…",employer:"◆",none:""};
+const W = r => r.startsWith("6 lamaran")?6:(r.startsWith("2 roles")?2:1);
+const DONE = ["interview","offer","rejected","withdrawn"];
+function rc(c){ let t=0,d=0; (A[c]||[]).forEach(([r,s])=>{ if(s==="employer"||s==="planned") return; t+=W(r); if(DONE.includes(s)) d+=W(r); }); return {d,t}; }
 const LABEL = {interview:"Interview",applied:"Applied, waiting",rejected:"Rejected / closed",planned:"Planned",employer:"Current / ex-employer",none:"Belum apply",withdrawn:"Withdrawn / not submitted"};
 
 // counts (unique companies, excluding employers duplicates)
@@ -315,7 +319,7 @@ LANES.forEach(l=>{
       const b = document.createElement("button");
       b.className = "chip "+s; b.dataset.s = s; b.dataset.n = c.toLowerCase();
       const n = A[c] ? A[c].filter(x=>x[1]!=="employer").length : 0;
-      b.innerHTML = `${ICON[s]?`<span class="ico" aria-hidden="true">${ICON[s]}</span>`:""}<span>${c}</span>${n>1?`<span class="n">×${n}</span>`:""}`;
+      b.innerHTML = `${ICON[s]?`<span class="ico" aria-hidden="true">${ICON[s]}</span>`:""}<span>${c}</span>${(()=>{const x=rc(c); return x.t?`<span class="n" title="${x.d} dari ${x.t} role sudah ada hasil">${x.d}/${x.t}</span>`:"";})()}`;
       b.setAttribute("aria-label", `${c}: ${LABEL[s]}`);
       b.addEventListener("click",()=>openDrawer(c,l,g));
       chips.appendChild(b);
@@ -329,7 +333,8 @@ const drawer = document.getElementById("drawer");
 function openDrawer(c,l,g){
   const s = statusOf(c);
   document.getElementById("d-title").textContent = c;
-  document.getElementById("d-meta").textContent = `${l.id} · ${g} · ${LABEL[s]}`;
+  const x = rc(c);
+  document.getElementById("d-meta").textContent = `${l.id} · ${g} · ${LABEL[s]}` + (x.t?` · ${x.d}/${x.t} role sudah ada hasil`:"");
   const rows = A[c] || [];
   document.getElementById("d-rows").innerHTML = rows.length
     ? rows.map(([r,st,d])=>`<tr><td>${r}</td><td class="st ${st}">${LABEL[st]}</td><td>${d}</td></tr>`).join("")
@@ -450,7 +455,7 @@ function drawMind(){
       .style("text-decoration",d=>d.data.s==="rejected"?"line-through":null)
       .attr("transform",d=>{const deg=d.x*180/Math.PI-90; return `rotate(${deg}) translate(8,0) ${deg>90?"rotate(180)":""}`; })
       .attr("text-anchor",d=>d.x*180/Math.PI-90>90?"end":"start")
-      .text(d=>(ICON[d.data.s]?ICON[d.data.s]+" ":"")+d.data.name);
+      .text(d=>{const x=rc(d.data.name); return (ICON[d.data.s]?ICON[d.data.s]+" ":"")+d.data.name+(x.t?`  ${x.d}/${x.t}`:"");});
     g.append("title").text(d=>`${d.data.name}: ${LABEL[d.data.s]}`);
   });
   zoomer = d3.zoom().scaleExtent([0.2,4]).on("zoom",e=>gRoot.attr("transform",e.transform));
