@@ -155,7 +155,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <li>Michael Page (cek mypage 4 Des): 4 lamaran aktif (9 Nov) dan 15 posting sudah ditutup tanpa kabar. Nama klien tidak disebut di iklan, hanya jenis perusahaan.</li>
       <li>BCA Digital (blu), Superbank, Allo Bank dan CTBC ditandai applied berdasarkan keputusan apply 20 Nov; belum ada email konfirmasi di Gmail.</li>
       <li>6 lamaran via eFinancialCareers (19 Nov) belum jelas nama perusahaannya. Role "Strategic Programs &amp; AI Transformation Manager – GBS" ternyata TikTok dan terkirim 24 Nov (email konfirmasi LinkedIn).</li>
-      <li>4 Des: Sequis Life HR interview hari ini 14:30–15:00 WIB. Monee Credit Ops dan Deloitte rejected 2 Des. Interview HashMicro dan BHT terakhir update 10–17 Nov: cek apakah masih jalan.</li>
+      <li>4 Des: Sequis Life lolos HR interview, lanjut ke tahap berikutnya (document collection). Monee Credit Ops dan Deloitte rejected 2 Des. Interview HashMicro dan BHT terakhir update 10–17 Nov: cek apakah masih jalan.</li>
     </ul>
   </section>
 </div>
@@ -201,10 +201,10 @@ const A = {
   "AIA":[["IT Business Partners (JR-63068)","applied","26 Okt"]],
   "Generali":[["Talent pool","applied","26 Okt"]],
   "Manulife":[["AI Product Owner & Initiatives Lead","applied","1 Des"],["Product Implementation Manager","rejected","20 Nov"],["Proposition Design & Dev Lead (draft, tidak disubmit)","withdrawn","—"]],
-  "Sequis Life":[["IT Business Analyst (In-house Dev) Dept Head – HR interview 4 Des 14:30 WIB","interview","1 Des"]],
+  "Sequis Life":[["IT Business Analyst (In-house Dev) Dept Head – passed HR interview 4 Des; next stage: document collection (CV, KTP, ijazah, transkrip, sertifikat via pro-int portal)","interview","4 Des"]],
   "Monee (Sea)":[["Sr Project Mgmt, Credit Ops – rejected after HR interview","rejected","2 Des"],["PMO – Insurance","applied","9 Nov"],["Product Manager Credit","applied","9 Nov"]],
   "SeaBank Indonesia":[["Business Project Manager (LinkedIn)","applied","10 Nov"]],
-  "Bank Neo Commerce":[["Head of Banking Platform Project Manager (LinkedIn)","applied","10 Nov"]],
+  "Bank Neo Commerce":[["Head of Banking Platform Project Manager (LinkedIn, reposted; re-applied 4 Dec)","applied","4 Dec"]],
   "BCA Digital (blu)":[["Product Owner (AI Project)","applied","20 Nov*"],["Product Owner (Lending)","applied","1 Des"]],
   "Bank Jago (DKatalis)":[["Senior Product Manager - Servicing (Greenhouse)","applied","4 Des"]],
   "Aliz":[["Senior IT Project Manager (JazzHR)","applied","4 Des"]],
@@ -229,6 +229,7 @@ const A = {
   "eFinancialCareers":[["6 lamaran (perusahaan belum tercatat)","applied","19 Nov"]],
   "Green Climate Fund":[["Technology Business Partner Specialist (Incheon) – preparing","planned","18 Nov"]],
   "Mastercard":[["Managing Consultant, Jakarta (LinkedIn Easy Apply)","applied","4 Des"]],
+  "Ryt Bank":[["Senior Product Manager, AI Automation – Kuala Lumpur (LinkedIn)","applied","4 Des"]],
   "Artefact":[["AI Strategy & Consulting Manager, Jakarta hybrid (LinkedIn; HR lead Fala Rininda)","applied","4 Des"]],
   "PT Lion Super Indo":[["Head of IT Retail, South Jakarta (LinkedIn)","applied","4 Des"]],
   "PT Amman Mineral":[["Manager - Major Capital Projects IT, Sumbawa Barat (LinkedIn)","applied","4 Des"]],
@@ -263,7 +264,7 @@ const LANES = [
   ["Existing / previous employers",["AXA Mandiri","Astra International","Metrodata Electronics","R/GA","Deeeplabs"]]]},
  {id:"OUT",name:"Di luar Master List",sub:"Sudah dilamar tapi belum masuk list",groups:[
   ["Insurance",["FWD","AIA","Generali","Manulife","Sequis Life"]],
-  ["Digital bank & fintech",["Monee (Sea)","SeaBank Indonesia","Bank Neo Commerce","BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","Home Credit","Mastercard"]],
+  ["Digital bank & fintech",["Monee (Sea)","SeaBank Indonesia","Bank Neo Commerce","BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","Home Credit","Mastercard","Ryt Bank"]],
   ["Tech, SaaS & platforms",["HashMicro","BHT","Lenovo","CADDi","Kodebaze","Glints","Logisly","MSC","Aliz"]],
   ["Other industries",["ParagonCorp","JEC Eye Hospitals","PT Amber Solusi","Pan & Company","Green Climate Fund","Flex","Artefact","PT Lion Super Indo","PT Amman Mineral"]],
   ["Recruiters & job platforms",["Michael Page","Norvex Jobs","eFinancialCareers"]]]}
@@ -371,7 +372,7 @@ const collapsed = new Set();
 const TAX = [
  ["Financial Services",[
   ["Bank",["DBS Bank","UOB","OCBC","Bank Central Asia (BCA)","Bank Mandiri","MUFG Bank","BRI","Bank SMBC Indonesia","PermataBank","QNB Indonesia","CTBC Bank","Amar Bank"]],
-  ["Digital bank",["BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","SeaBank Indonesia","Bank Neo Commerce"]],
+  ["Digital bank",["Ryt Bank","BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","SeaBank Indonesia","Bank Neo Commerce"]],
   ["Insurance",["Allianz","Zurich Insurance","Prudential","AXA / AXA Group","AXA Mandiri","FWD","AIA","Generali","Manulife","Sequis Life","MSIG","IFG","Qoala"]],
   ["Fintech & lending",["Xendit","DANA","Kredivo","Flip","OVO","Brankas","Monee (Sea)","Home Credit","Mastercard","Akulaku","Maucash","Akseleran","Cermati","Indodana","Finku","Peakflo"]]]],
  ["IT & Technology",[
