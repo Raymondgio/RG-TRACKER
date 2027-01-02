@@ -109,7 +109,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <div class="wrap">
   <header>
-    <div class="asof">Update per 29 Des 2026 · Master List 2026 + catatan lamaran + Gmail</div>
+    <div class="asof">Update per 2 Jan 2027 · Master List 2026 + catatan lamaran + Gmail</div>
     <h1>Ray's Job Target Map</h1>
   </header>
 
@@ -162,6 +162,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <li>Michael Page (cek mypage 4 Des): 4 lamaran aktif (9 Nov) dan posting yang ditutup tanpa kabar. Nama klien tidak disebut di iklan, hanya jenis perusahaan.</li>
       <li>BCA Digital (blu), Superbank, Allo Bank dan CTBC ditandai applied berdasarkan keputusan apply 20 Nov; belum ada email konfirmasi di Gmail.</li>
       <li>6 lamaran via eFinancialCareers (19 Nov) belum jelas nama perusahaannya. Role "Strategic Programs &amp; AI Transformation Manager – GBS" ternyata TikTok dan terkirim 24 Nov (email konfirmasi LinkedIn).</li>
+      <li>2 Jan 2027: Howden Divisional Portfolio &amp; PMO Lead (KL) ditolak 31 Des.</li>
       <li>29 Des: aturan baru, lamaran lebih dari 6 bulan dianggap belum pernah lamar dan otomatis hilang dari daftar (interview/offer tetap).</li>
       <li>26 Des: Tiket.com Sr PM I (Accommodation, Supply) ditutup (email 22 Des); Lead PM I (Things To Do &amp; Events) ditambahkan (apply 10 Nov). Amman: rekrutmen libur sampai 3 Jan.</li>
       <li>25 Des: ORIX Indonesia Finance IT PMO, Grab Process Governance Manager, McEasy Business Process Manager (Surabaya) applied (LinkedIn). Meratus Lead Product Manager dan Business Process Manager applied (careers-page).</li>
@@ -183,6 +184,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script>
 // Roles per company: [role, status, date]
 const A = {
+  "Dexa Group":[["IT Product Manager - R&D System, Bintaro (Dealls)","applied","2 Jan 2027"]],
   "Allianz":[["Strategy Lead (ID)","applied","23 Okt"],["Sr Manager, Ops & IT Strategy Planning, Asia (SG, posting filled)","applied","24 Okt"],["Senior Consultant (MY)","applied","24 Okt"],["AI Automation Lead (MY)","withdrawn","24 Okt"]],
   "Zurich Insurance":[["Digital Project Manager (Infrastructure & Transformation) – CV referred by Cindy Larissa; HR (Ayu Rurisa) online HR interview via MS Teams Kamis 10 Des 15:30 WIB. Lanjut: undangan interview Senin 28 Des 16:00 WIB (MS Teams)","interview","22 Des"],["Head of Data & AI","applied","26 Okt"],["Digital Project Manager (lamaran lama)","rejected","29 Jan 2026"]],
   "Microsoft":[["Data Center Project Manager","rejected","12 Nov"]],
@@ -267,7 +269,7 @@ const A = {
   "Maybank":[["IT Corporate Transaction Banking Team Lead, Jakarta (LinkedIn Easy Apply)","applied","31 Des"]],
   "StraitsX":[["Senior Product Manager, Treasury, Jakarta (Greenhouse)","applied","31 Des"]],
   "ABeam Consulting":[["Manager, Regional CoE (Core Banking System Rollout), Singapore (LinkedIn)","applied","30 Des"]],
-  "Howden":[["Divisional Portfolio & PMO Lead, KL (LinkedIn)","applied","28 Des"]],
+  "Howden":[["Divisional Portfolio & PMO Lead, KL (LinkedIn) – ditolak 31 Des","rejected","28 Des"]],
   "Ambition":[["Senior Project Manager, Selangor (LinkedIn)","applied","28 Des"]],
   "Argyll Scott":[["Head of PMO, Technology, KL (LinkedIn)","applied","28 Des"]],
   "Searce":[["Technical Project Manager (LinkedIn)","applied","29 Des"]],
@@ -308,7 +310,8 @@ const LANES = [
   ["Elite Strategy & Specialized Consulting",["BCG (Boston Consulting Group)","Strategy& (PwC)","Frost & Sullivan","Korn Ferry","Egon Zehnder","Nomura Research Institute"]],
   ["Travel Tech & Digital Lifestyle",["Booking.com","Trip.com Group","Travelport","Emirates Group"]],
   ["Banking & Financial Technology",["BRI","Bank SMBC Indonesia","PermataBank","Kredivo","Flip","OVO","Brankas"]],
-  ["Industry, Engineering & Digital Transformation",["Siemens","Schneider Electric","Thales","Dassault Systèmes","Maersk","SLB (Schlumberger)"]]]},
+  ["Industry, Engineering & Digital Transformation",["Siemens","Schneider Electric","Thales","Dassault Systèmes","Maersk","SLB (Schlumberger)"]],
+  ["Dari ranking tech 2025 (ditambah 2 Jan)",["Amazon (AWS)","Apple","Adobe","Cloudflare","Databricks","Datadog","Stripe","PayPal","LinkedIn","Airbnb","JPMorgan Chase","Citi","Capgemini"]]]},
  {id:"P3",name:"P3 — Selective target",sub:"Depends on role & compensation",groups:[
   ["Banking, Insurance & Fintech",["QNB Indonesia","CTBC Bank","Amar Bank","MSIG","IFG","Qoala","Akulaku","Maucash","Akseleran","Cermati","Indodana","Finku","Peakflo"]],
   ["Health, Pharma & Health Tech",["Roche","Johnson & Johnson","Abbott","Haleon","Halodoc","IQVIA","Kantar (Healthcare Research)"]],
@@ -326,7 +329,7 @@ const LANES = [
   ["Insurance",["Great Eastern","Howden","FWD","AIA","Generali","Manulife","Sequis Life"]],
   ["Digital bank & fintech",["Maybank","StraitsX","Monee (Sea)","SeaBank Indonesia","Bank Neo Commerce","BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","Home Credit","Mastercard","Ryt Bank","SingaPay"]],
   ["Tech, SaaS & platforms",["Nokia","HashMicro","BHT","Lenovo","CADDi","Kodebaze","Glints","Logisly","MSC","Aliz"]],
-  ["Other industries",["ABeam Consulting","MR DIY","ParagonCorp","JEC Eye Hospitals","PT Amber Solusi","Pan & Company","Green Climate Fund","Flex","Artefact","PT Lion Super Indo","PT Amman Mineral","Indosat Ooredoo Hutchison","AlloFresh","XLSMART Telecom","MAP Group","Ultra Voucher","CTI Group","LanceSoft","Hays","IFCG","PT Prodia Widyahusada","Amplify Health","Erajaya","Fintech (confidential)","Perfetti Van Melle","ORIX Indonesia Finance","McEasy","Meratus"]],
+  ["Other industries",["ABeam Consulting","Dexa Group","MR DIY","ParagonCorp","JEC Eye Hospitals","PT Amber Solusi","Pan & Company","Green Climate Fund","Flex","Artefact","PT Lion Super Indo","PT Amman Mineral","Indosat Ooredoo Hutchison","AlloFresh","XLSMART Telecom","MAP Group","Ultra Voucher","CTI Group","LanceSoft","Hays","IFCG","PT Prodia Widyahusada","Amplify Health","Erajaya","Fintech (confidential)","Perfetti Van Melle","ORIX Indonesia Finance","McEasy","Meratus"]],
   ["Recruiters & job platforms",["Michael Page","Norvex Jobs","eFinancialCareers","Robert Walters","Ambition","Argyll Scott","Newtone"]]]},
  {id:"AREA",name:"Scan per gedung",sub:"Tenant office tower (Puri Indah, Tanjung Duren, BSD), bukan Master List",groups:[
   ["Puri Indah Financial Tower",["Victoria Care Indonesia","CIMB Niaga (telesales unit)","HSBC Indonesia (cabang)","TSM Technologies","Evotech","Wijaya Cahaya Timber","Belden","H.B. Fuller","Bisley & Company","Adyabina Putramas (ADP)","INTO Global Indonesia","Alfatech Mediatama","Anugerah Bumi Seloliman","Maju Bersama"]],
@@ -452,15 +455,15 @@ let onlyApplied=false, mmBuilt=false, zoomer, gRoot, svgSel;
 const collapsed = new Set();
 const TAX = [
  ["Financial Services",[
-  ["Bank",["DBS Bank","UOB","OCBC","Bank Central Asia (BCA)","Bank Mandiri","MUFG Bank","BRI","Bank SMBC Indonesia","PermataBank","QNB Indonesia","CTBC Bank","Amar Bank"]],
+  ["Bank",["DBS Bank","UOB","OCBC","Bank Central Asia (BCA)","Bank Mandiri","MUFG Bank","BRI","Bank SMBC Indonesia","PermataBank","QNB Indonesia","CTBC Bank","Amar Bank","JPMorgan Chase","Citi"]],
   ["Digital bank",["Ryt Bank","BCA Digital (blu)","Bank Jago (DKatalis)","Superbank","Allo Bank","SeaBank Indonesia","Bank Neo Commerce"]],
   ["Insurance",["Allianz","Zurich Insurance","Prudential","AXA / AXA Group","AXA Mandiri","FWD","AIA","Generali","Manulife","Sequis Life","MSIG","IFG","Qoala"]],
-  ["Fintech & lending",["Xendit","DANA","Kredivo","Flip","OVO","Brankas","Monee (Sea)","Home Credit","Mastercard","Akulaku","Maucash","Akseleran","Cermati","Indodana","Finku","Peakflo","SingaPay","Ultra Voucher","Fintech (confidential)"]]]],
+  ["Fintech & lending",["Xendit","DANA","Kredivo","Flip","OVO","Brankas","Monee (Sea)","Home Credit","Mastercard","Akulaku","Maucash","Akseleran","Cermati","Indodana","Finku","Peakflo","PayPal","Stripe","SingaPay","Ultra Voucher","Fintech (confidential)"]]]],
  ["IT & Technology",[
-  ["Big tech & cloud",["Microsoft","Google","Salesforce","SAP","Oracle","IBM","Meta","TikTok (ByteDance)","X (formerly Twitter)"]],
+  ["Big tech & cloud",["Microsoft","Google","Salesforce","SAP","Oracle","IBM","Meta","TikTok (ByteDance)","X (formerly Twitter)","Amazon (AWS)","Apple","Adobe","LinkedIn","Airbnb"]],
   ["Hardware & devices",["Nokia","NVIDIA","AMD","Intel","Qualcomm","Huawei","Xiaomi","Lenovo","Flex","DJI"]],
-  ["SaaS & software",["HashMicro","CADDi","Kodebaze","Dynatrace","Asana","Atlassian (Jira / Trello)","Odoo","Mekari","iSeller","Rootcloud","Jubelio","Runchise","Canva"]],
-  ["IT consultant & SI",["Accenture","NTT DATA","BHT","Aliz","Devoteam","Provectus","Tata Consultancy Services (TCS)","Wipro","Metrodata Electronics","Anabatic Technologies","Sigmatech","Deeeplabs","CTI Group","LanceSoft","IFCG"]],
+  ["SaaS & software",["HashMicro","CADDi","Kodebaze","Dynatrace","Asana","Atlassian (Jira / Trello)","Odoo","Mekari","iSeller","Rootcloud","Jubelio","Runchise","Canva","Cloudflare","Databricks","Datadog"]],
+  ["IT consultant & SI",["Accenture","NTT DATA","BHT","Aliz","Devoteam","Provectus","Tata Consultancy Services (TCS)","Wipro","Metrodata Electronics","Anabatic Technologies","Sigmatech","Deeeplabs","CTI Group","LanceSoft","IFCG","Capgemini"]],
   ["Health tech & lab",["PT Prodia Widyahusada","Amplify Health"]]]],
  ["Consulting & Services",[
   ["Big 4 & audit",["PwC","Deloitte","EY","KPMG","Grant Thornton"]],
@@ -477,7 +480,7 @@ const TAX = [
   ["Energy & mining",["PT Amman Mineral","SLB (Schlumberger)","Petrosea","Freeport-McMoRan","Orica","Agip / Eni","APG Westkampar","Chandra Asri Group"]],
   ["Conglomerate & property",["Astra International / Astra Group","Sinar Mas Group","Charoen Pokphand Indonesia (CP Group)","Lippo Group","Ciputra Group","Delos"]]]],
  ["Health & Others",[
-  ["Pharma & health",["Roche","Johnson & Johnson","Abbott","Haleon","Halodoc","IQVIA","JEC Eye Hospitals"]],
+  ["Pharma & health",["Dexa Group","Roche","Johnson & Johnson","Abbott","Haleon","Halodoc","IQVIA","JEC Eye Hospitals"]],
   ["Other",["Green Climate Fund","Nas Daily","PT Amber Solusi","Indosat Ooredoo Hutchison","XLSMART Telecom"]]]]
 ];
 const WHERE = new Map();
